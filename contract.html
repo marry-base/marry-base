@@ -159,7 +159,8 @@
     letter-spacing: -0.01em;
   }
 
-  .section-title .step {
+  .section-title .step,
+  .summary-title .step {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -356,19 +357,18 @@
   }
 
   .opt input:checked + .opt-body::after {
-    content: "✓";
+    content: "";
     position: absolute;
     top: 8px;
     right: 8px;
     width: 17px;
     height: 17px;
     border-radius: 50%;
-    background: var(--accent);
-    color: #FFFDFB;
-    font-size: 10px;
-    line-height: 17px;
-    text-align: center;
-    font-weight: 700;
+    background-color: var(--accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-4.8' fill='none' stroke='%23FFFDFB' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 10px 10px;
   }
 
   .opt input:focus-visible + .opt-body {
@@ -1085,8 +1085,22 @@
     $("sumTotal").textContent = fmtWon(s.total);
   }
 
-  form.addEventListener("input", updateSummary);
-  form.addEventListener("change", updateSummary);
+  // 입력할 때 해당 항목의 오류 표시를 지우고 금액을 다시 계산
+  function handleFieldEdit(e) {
+    const wrap = e.target && e.target.closest ? e.target.closest("[data-field]") : null;
+    if (wrap) {
+      wrap.classList.remove("invalid");
+      wrap.querySelectorAll(".invalid").forEach((el) => el.classList.remove("invalid"));
+    }
+    if (formError.classList.contains("show")) {
+      formError.classList.remove("show");
+      formError.textContent = "";
+    }
+    updateSummary();
+  }
+
+  form.addEventListener("input", handleFieldEdit);
+  form.addEventListener("change", handleFieldEdit);
   updateSummary();
 
   // -------- 검증 --------
